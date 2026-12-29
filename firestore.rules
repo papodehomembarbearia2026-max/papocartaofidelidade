@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cartão público: somente leitura para quem possui o código individual.
+    // Escrita apenas pelo administrador autenticado.
+    match /cards/{cardId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null && request.auth.uid == 'COLE_AQUI_O_UID_DO_ADMIN';
+    }
+    // Dados pessoais (WhatsApp) nunca são públicos.
+    match /clients/{clientId} {
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == 'COLE_AQUI_O_UID_DO_ADMIN';
+    }
+  }
+}
